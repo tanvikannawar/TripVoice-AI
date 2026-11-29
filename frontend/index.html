@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TripVoice AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #081426, #102a43);
+            color: white;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 25px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+            color: #38d9ff;
+        }
+
+        .badge {
+            background: rgba(56,217,255,0.12);
+            color: #38d9ff;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 55px 20px 30px;
+        }
+
+        .hero h1 {
+            font-size: 45px;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 span {
+            color: #38d9ff;
+        }
+
+        .hero p {
+            color: #a8bed3;
+            font-size: 17px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            padding-bottom: 60px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 25px;
+            border-radius: 18px;
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            color: #38d9ff;
+        }
+
+        label {
+            display: block;
+            margin-top: 14px;
+            margin-bottom: 6px;
+            color: #bdd0e1;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #35516c;
+            background: #0b1d30;
+            color: white;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: 1px solid #38d9ff;
+        }
+
+        .two {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 9px;
+        }
+
+        .plan-btn {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+        }
+
+        .plan-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .voice-section {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .mic {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: #38d9ff;
+            color: #071426;
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .mic.listening {
+            background: #ff5c7c;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        #voiceText {
+            color: #a8bed3;
+            min-height: 45px;
+        }
+
+        #result {
+            display: none;
+            grid-column: 1 / -1;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .stat {
+            background: #0b1d30;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .stat small {
+            color: #8da9bf;
+        }
+
+        .stat strong {
+            display: block;
+            margin-top: 5px;
+            font-size: 18px;
+        }
+.budget-section {
+    margin: 25px 0;
+    padding: 22px;
+    background: #0b1d30;
+    border-radius: 14px;
+    border: 1px solid rgba(56, 217, 255, 0.18);
+}
+
+.budget-section h3 {
+    color: #38d9ff;
+    margin-bottom: 18px;
+    font-size: 21px;
+}
+
+.budget-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+}
+
+.budget-item {
+    background: rgba(255,255,255,0.05);
+    padding: 16px;
+    border-radius: 10px;
+}
+
+.budget-item span {
+    display: block;
+    color: #8da9bf;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.budget-item strong {
+    font-size: 18px;
+}
+
+.budget-percent {
+    margin-top: 5px;
+    color: #38d9ff;
+    font-size: 12px;
+}
+
+.budget-bar {
+    width: 100%;
+    height: 7px;
+    background: #152d44;
+    border-radius: 10px;
+    margin-top: 10px;
+    overflow: hidden;
+}
+
+.budget-fill {
+    height: 100%;
+    background: #38d9ff;
+    border-radius: 10px;
+}
+.replan-section {
+    margin-top: 25px;
+    padding: 22px;
+    background: #0b1d30;
+    border: 1px solid rgba(56,217,255,0.18);
+    border-radius: 14px;
+}
+
+.replan-section h3 {
+    color: #38d9ff;
+    margin-bottom: 8px;
+    font-size: 21px;
+}
+
+.replan-info {
+    color: #a8bed3;
+    margin-bottom: 16px;
+}
+
+.replan-row {
+    display: grid;
+    grid-template-columns: 150px 1fr 230px;
+    gap: 12px;
+}
+
+.replan-row select {
+    background: #102a43;
+    color: white;
+    border: 1px solid #35516c;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.replan-btn {
+    background: #7c3aed;
+    color: white;
+    padding: 12px 16px;
+}
+
+.replan-btn:hover {
+    background: #6d28d9;
+}
+
+#replanMessage {
+    color: #38d9ff;
+    margin-top: 14px;
+    font-weight: bold;
+}
+
+.day.updated {
+    border-left-color: #a855f7;
+    animation: replanGlow 0.8s;
+}
+
+@keyframes replanGlow {
+    50% {
+        transform: scale(1.01);
+    }
+}
+
+@media(max-width: 800px) {
+    .replan-row {
+        grid-template-columns: 1fr;
+    }
+}
+@media(max-width: 800px) {
+    .budget-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+        .day {
+            background: #0b1d30;
+            margin-top: 12px;
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 4px solid #38d9ff;
+        }
+
+        .day h3 {
+            color: #38d9ff;
+            margin-bottom: 10px;
+        }
+
+        .day li {
+            margin: 7px 0 7px 20px;
+            color: #d9e5ef;
+        }
+
+        .speak-btn {
+            margin-top: 18px;
+            padding: 11px 18px;
+            background: #13b981;
+            color: white;
+        }
+
+        .error {
+            color: #ff8298;
+            margin-top: 12px;
+        }
+
+        @media(max-width: 800px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .summary {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .hero h1 {
+                font-size: 34px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">✈ TripVoice AI</div>
+    <div class="badge">AI Travel Companion</div>
+</header>
+
+<section class="hero">
+    <h1>Speak. Plan. <span>Explore.</span></h1>
+    <p>Your intelligent voice-powered travel planning assistant.</p>
+</section>
+
+<div class="container">
+
+    <div class="card">
+        <h2>🎙 Voice Assistant</h2>
+
+        <div class="voice-section">
+            <button class="mic" id="micButton" onclick="startListening()">🎤</button>
+            <p><strong>Tap the microphone and describe your trip</strong></p>
+            <br>
+            <p id="voiceText">
+                Example: Plan a 3 day trip from Pune to Goa for 2 people under 30000 rupees.
+            </p>
+        </div>
+
+        <p style="color:#819bb0; font-size:13px;">
+            Voice recognition currently works best in Chrome or Edge.
+        </p>
+    </div>
+
+    <div class="card">
+
+        <h2>🗺 Plan Your Trip</h2>
+
+        <label>Starting City</label>
+        <input id="source" placeholder="Pune">
+
+        <label>Destination</label>
+        <input id="destination" placeholder="Goa">
+
+        <div class="two">
+            <div>
+                <label>Number of Days</label>
+                <input id="days" type="number" min="1" value="3">
+            </div>
+
+            <div>
+                <label>Travellers</label>
+                <input id="travellers" type="number" min="1" value="2">
+            </div>
+        </div>
+
+        <label>Total Budget (₹)</label>
+        <input id="budget" type="number" min="1" value="30000">
+
+        <label>Interests</label>
+        <input id="interests"
+               placeholder="beaches, sightseeing, vegetarian food">
+
+        <button class="plan-btn" onclick="planTrip()">
+            Generate AI Trip Plan ✨
+        </button>
+
+        <p id="error" class="error"></p>
+
+    </div>
+
+
+    <div class="card" id="result">
+
+        <h2>✨ Your TripVoice Itinerary</h2>
+
+        <div class="summary" id="summary"></div>
+        <div id="budgetIntelligence"></div>
+        <div id="itinerary"></div>
+<div class="replan-section">
+
+    <h3>🔄 Dynamic Trip Replanning</h3>
+
+    <p class="replan-info">
+        Plans changed? Tell TripVoice what happened and the itinerary
+        will adapt.
+    </p>
+
+    <div class="replan-row">
+
+        <select id="replanDay">
+            <option value="1">Day 1</option>
+            <option value="2">Day 2</option>
+            <option value="3">Day 3</option>
+        </select>
+
+        <select id="replanReason">
+            <option value="rain">🌧 Rain</option>
+            <option value="budget">💰 Reduce Budget</option>
+            <option value="tired">😴 Low Energy</option>
+            <option value="indoor">🏛 Prefer Indoor Activities</option>
+        </select>
+
+        <button class="replan-btn" onclick="replanTrip()">
+            Replan Selected Day ✨
+        </button>
+
+    </div>
+
+    <p id="replanMessage"></p>
+
+</div>
+        <button class="speak-btn" onclick="speakItinerary()">
+            🔊 Read Itinerary
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const API_URL = "http://127.0.0.1:8000";
+
+let latestSpeech = "";
+let currentTripData = null;
+
+
+/* ---------------------------
+   TRIP PLANNER
+---------------------------- */
+
+async function planTrip() {
+
+    const error = document.getElementById("error");
+    error.innerText = "";
+
+    const source = document.getElementById("source").value.trim();
+    const destination = document.getElementById("destination").value.trim();
+    const days = Number(document.getElementById("days").value);
+    const travellers = Number(document.getElementById("travellers").value);
+    const budget = Number(document.getElementById("budget").value);
+
+    const interests =
+        document.getElementById("interests")
+        .value
+        .split(",")
+        .map(x => x.trim())
+        .filter(Boolean);
+
+
+    if (!source || !destination || days < 1 ||
+        travellers < 1 || budget <= 0) {
+
+        error.innerText = "Please enter valid trip information.";
+        return;
+    }
+
+
+    try {
+
+        const response = await fetch(API_URL + "/plan-trip", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                source,
+                destination,
+                days,
+                travellers,
+                budget,
+                interests
+            })
+        });
+
+
+        if (!response.ok) {
+            throw new Error("Trip planning failed.");
+        }
+
+
+        const data = await response.json();
+
+        displayTrip(data);
+
+
+    } catch (err) {
+
+        error.innerText =
+            "Could not connect to TripVoice backend. Make sure FastAPI is running.";
+
+        console.error(err);
+    }
+}
+
+
+/* ---------------------------
+   DISPLAY RESULTS
+---------------------------- */
+
+function displayTrip(data) {
+    currentTripData = data;
+    const trip = data.trip;
+
+    document.getElementById("result").style.display = "block";
+
+
+    document.getElementById("summary").innerHTML = `
+
+        <div class="stat">
+            <small>Route</small>
+            <strong>${trip.source} → ${trip.destination}</strong>
+        </div>
+
+        <div class="stat">
+            <small>Duration</small>
+            <strong>${trip.days} Days</strong>
+        </div>
+
+        <div class="stat">
+            <small>Travellers</small>
+            <strong>${trip.travellers}</strong>
+        </div>
+
+        <div class="stat">
+            <small>Total Budget</small>
+            <strong>₹${trip.total_budget}</strong>
+        </div>
+
+        <div class="stat">
+            <small>Budget / Person</small>
+            <strong>₹${trip.budget_per_person}</strong>
+        </div>
+
+        <div class="stat">
+            <small>Daily Budget</small>
+            <strong>₹${trip.estimated_daily_budget}</strong>
+        </div>
+
+    `;
+
+// --------------------------------
+// SMART BUDGET INTELLIGENCE
+// --------------------------------
+
+const budget = data.budget_breakdown;
+
+if (budget) {
+
+    const budgetHTML = `
+
+        <div class="budget-section">
+
+            <h3>💰 Smart Budget Allocation</h3>
+
+            <div class="budget-grid">
+
+                <div class="budget-item">
+                    <span>🚆 Transport</span>
+                    <strong>₹${budget.transport}</strong>
+
+                    <div class="budget-percent">25%</div>
+
+                    <div class="budget-bar">
+                        <div class="budget-fill"
+                             style="width:25%"></div>
+                    </div>
+                </div>
+
+
+                <div class="budget-item">
+                    <span>🏨 Accommodation</span>
+                    <strong>₹${budget.stay}</strong>
+
+                    <div class="budget-percent">35%</div>
+
+                    <div class="budget-bar">
+                        <div class="budget-fill"
+                             style="width:35%"></div>
+                    </div>
+                </div>
+
+
+                <div class="budget-item">
+                    <span>🍽 Food</span>
+                    <strong>₹${budget.food}</strong>
+
+                    <div class="budget-percent">20%</div>
+
+                    <div class="budget-bar">
+                        <div class="budget-fill"
+                             style="width:20%"></div>
+                    </div>
+                </div>
+
+
+                <div class="budget-item">
+                    <span>🎯 Activities</span>
+                    <strong>₹${budget.activities}</strong>
+
+                    <div class="budget-percent">12%</div>
+
+                    <div class="budget-bar">
+                        <div class="budget-fill"
+                             style="width:12%"></div>
+                    </div>
+                </div>
+
+
+                <div class="budget-item">
+                    <span>🛡 Emergency Reserve</span>
+                    <strong>₹${budget.emergency_reserve}</strong>
+
+                    <div class="budget-percent">8%</div>
+
+                    <div class="budget-bar">
+                        <div class="budget-fill"
+                             style="width:8%"></div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    `;
+
+    document.getElementById("budgetIntelligence").innerHTML =
+        budgetHTML;
+}
+    let html = "";
+
+
+    data.itinerary.forEach(day => {
+
+        html += `
+
+            <div class="day" id="day-${day.day}">
+
+                <h3>Day ${day.day} — ${day.destination}</h3>
+
+                <ul>
+
+                    ${day.plan
+                        .map(activity => `<li>${activity}</li>`)
+                        .join("")}
+
+                </ul>
+
+            </div>
+
+        `;
+    });
+
+
+    document.getElementById("itinerary").innerHTML = html;
+
+
+    latestSpeech =
+        `Your ${trip.days} day trip from ${trip.source}
+         to ${trip.destination} has been planned.
+         The total budget is ${trip.total_budget} rupees
+         for ${trip.travellers} travellers.`;
+
+}
+
+
+/* ---------------------------
+   TEXT TO SPEECH
+---------------------------- */
+
+function speakItinerary() {
+
+    if (!latestSpeech) {
+        return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const speech =
+        new SpeechSynthesisUtterance(latestSpeech);
+
+    speech.lang = "en-IN";
+
+    window.speechSynthesis.speak(speech);
+}
+
+
+/* ---------------------------
+   VOICE RECOGNITION
+---------------------------- */
+
+function startListening() {
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+
+    if (!SpeechRecognition) {
+
+        alert(
+            "Speech recognition is not supported in this browser. Please use Chrome or Edge."
+        );
+
+        return;
+    }
+
+
+    const recognition =
+        new SpeechRecognition();
+
+
+    recognition.lang = "en-IN";
+
+    recognition.interimResults = false;
+
+    recognition.continuous = false;
+
+
+    const mic =
+        document.getElementById("micButton");
+
+
+    mic.classList.add("listening");
+
+    document.getElementById("voiceText")
+        .innerText = "Listening... Speak now 🎙️";
+
+
+    recognition.start();
+
+
+    recognition.onresult = function(event) {
+
+        const transcript =
+            event.results[0][0].transcript;
+
+        document.getElementById("voiceText")
+            .innerText = "You said: " + transcript;
+
+        extractVoiceData(transcript);
+    };
+
+
+    recognition.onerror = function(event) {
+
+        document.getElementById("voiceText")
+            .innerText =
+            "Voice recognition error: " + event.error;
+    };
+
+
+    recognition.onend = function() {
+
+        mic.classList.remove("listening");
+    };
+}
+
+
+/* ---------------------------
+   BASIC VOICE ENTITY EXTRACTION
+---------------------------- */
+
+function extractVoiceData(text) {
+
+    let lower = text.toLowerCase();
+
+    // Fix a few common speech-recognition variations
+    lower = lower
+        .replace(/\bplanet trip\b/g, "plan a trip")
+        .replace(/\bnight scene\b/g, "nightlife");
+
+    // Convert spoken numbers to digits
+    const numberWords = {
+        "one": 1,
+        "two": 2,
+        "three": 3,
+        "four": 4,
+        "five": 5,
+        "six": 6,
+        "seven": 7,
+        "eight": 8,
+        "nine": 9,
+        "ten": 10
+    };
+
+    Object.keys(numberWords).forEach(word => {
+
+        const regex = new RegExp("\\b" + word + "\\b", "g");
+
+        lower = lower.replace(
+            regex,
+            numberWords[word]
+        );
+    });
+
+
+    // ------------------------
+    // SOURCE + DESTINATION
+    // ------------------------
+
+    const route = lower.match(
+        /from\s+([a-z\s]+?)\s+to\s+([a-z\s]+?)(?=\s+(?:for|with|under|budget|in|and|$))/
+    );
+
+    if (route) {
+
+        document.getElementById("source").value =
+            capitalize(route[1].trim());
+
+        document.getElementById("destination").value =
+            capitalize(route[2].trim());
+    }
+
+
+    // ------------------------
+    // DAYS
+    // ------------------------
+
+    const daysMatch =
+        lower.match(/(\d+)\s*(?:day|days)/);
+
+    if (daysMatch) {
+
+        document.getElementById("days").value =
+            daysMatch[1];
+    }
+
+
+    // ------------------------
+    // TRAVELLERS
+    // ------------------------
+
+    let travellerMatch = lower.match(
+        /(\d+)\s*(?:people|person|persons|travellers|travelers)/
+    );
+
+    if (!travellerMatch) {
+
+        travellerMatch = lower.match(
+            /for\s+(\d+)(?=\s|$)/
+        );
+    }
+
+    if (travellerMatch) {
+
+        document.getElementById("travellers").value =
+            travellerMatch[1];
+    }
+
+
+    // ------------------------
+    // BUDGET
+    // ------------------------
+
+    let budgetMatch = lower.match(
+        /(?:budget(?:\s+of)?|under|within)\s*(?:₹|rs\.?|rupees?)?\s*([\d,]+)/
+    );
+
+    if (!budgetMatch) {
+
+        budgetMatch = lower.match(
+            /([\d,]+)\s*(?:rupees|rs)/
+        );
+    }
+
+    if (budgetMatch) {
+
+        document.getElementById("budget").value =
+            budgetMatch[1].replace(/,/g, "");
+    }
+
+
+    // ------------------------
+    // INTERESTS
+    // ------------------------
+
+    const interestMap = {
+
+        "beach": "beaches",
+        "beaches": "beaches",
+
+        "sightseeing": "sightseeing",
+
+        "adventure": "adventure",
+
+        "sports": "sports",
+
+        "shopping": "shopping",
+
+        "nature": "nature",
+
+        "history": "history",
+
+        "historical": "history",
+
+        "nightlife": "nightlife",
+
+        "night life": "nightlife",
+
+        "food": "food",
+
+        "vegetarian": "vegetarian food",
+
+        "temple": "temples",
+
+        "temples": "temples",
+
+        "museum": "museums",
+
+        "museums": "museums"
+    };
+
+
+    const interests = [];
+
+
+    Object.keys(interestMap).forEach(keyword => {
+
+        if (lower.includes(keyword)) {
+
+            const normalized =
+                interestMap[keyword];
+
+            if (!interests.includes(normalized)) {
+
+                interests.push(normalized);
+            }
+        }
+    });
+
+
+    if (interests.length > 0) {
+
+        document.getElementById("interests").value =
+            interests.join(", ");
+    }
+}
+
+function replanTrip() {
+
+    if (!currentTripData) {
+        alert("Please generate a trip first.");
+        return;
+    }
+
+    const selectedDay =
+        Number(document.getElementById("replanDay").value);
+
+    const reason =
+        document.getElementById("replanReason").value;
+
+    const destination =
+        currentTripData.trip.destination;
+
+    let newPlan = [];
+    let reasonText = "";
+
+
+    // RAIN
+    if (reason === "rain") {
+
+        reasonText = "🌧 Updated because of rainy weather";
+
+        newPlan = [
+            `Morning: Visit an indoor museum or cultural attraction in ${destination}`,
+            `Afternoon: Explore indoor shopping and local markets`,
+            `Evening: Relax at a popular café in ${destination}`,
+            `Night: Enjoy local cuisine at an indoor restaurant`
+        ];
+    }
+
+
+    // LOWER BUDGET
+    else if (reason === "budget") {
+
+        reasonText = "💰 Updated for a lower-cost day";
+
+        newPlan = [
+            `Morning: Explore free public attractions in ${destination}`,
+            `Afternoon: Visit local markets and affordable sightseeing areas`,
+            `Evening: Explore a public park or scenic location`,
+            `Night: Try budget-friendly local food`
+        ];
+    }
+
+
+    // TIRED / LOW ENERGY
+    else if (reason === "tired") {
+
+        reasonText = "😴 Updated for a relaxed travel day";
+
+        newPlan = [
+            `Morning: Relax and have a late breakfast`,
+            `Afternoon: Visit one nearby attraction in ${destination}`,
+            `Evening: Relax at a café or scenic location`,
+            `Night: Have dinner near the accommodation`
+        ];
+    }
+
+
+    // INDOOR
+    else if (reason === "indoor") {
+
+        reasonText = "🏛 Updated with indoor activities";
+
+        newPlan = [
+            `Morning: Explore a museum in ${destination}`,
+            `Afternoon: Visit a cultural or heritage centre`,
+            `Evening: Explore indoor shopping`,
+            `Night: Enjoy a local restaurant`
+        ];
+    }
+
+
+    const dayIndex =
+        currentTripData.itinerary.findIndex(
+            item => item.day === selectedDay
+        );
+
+
+    if (dayIndex === -1) {
+
+        document.getElementById("replanMessage").innerText =
+            "Selected day was not found.";
+
+        return;
+    }
+
+
+    // Update stored itinerary
+    currentTripData.itinerary[dayIndex].plan = newPlan;
+
+
+    // Update only selected day on screen
+    const dayElement =
+        document.getElementById(`day-${selectedDay}`);
+
+
+    dayElement.innerHTML = `
+
+        <h3>
+            Day ${selectedDay} — ${destination}
+            <span style="
+                font-size:12px;
+                background:#7c3aed;
+                padding:5px 8px;
+                border-radius:12px;
+                margin-left:8px;
+                color:white;
+            ">
+                REPLANNED
+            </span>
+        </h3>
+
+        <p style="
+            color:#c4b5fd;
+            margin-bottom:10px;
+        ">
+            ${reasonText}
+        </p>
+
+        <ul>
+
+            ${newPlan
+                .map(activity => `<li>${activity}</li>`)
+                .join("")}
+
+        </ul>
+    `;
+
+
+    dayElement.classList.add("updated");
+
+
+    document.getElementById("replanMessage").innerText =
+        `✓ Day ${selectedDay} successfully replanned.`;
+
+
+    // Update speech output
+    latestSpeech =
+        `Day ${selectedDay} has been replanned. ` +
+        newPlan.join(". ");
+}
+function capitalize(value) {
+
+    return value
+        .split(" ")
+        .map(word =>
+            word.charAt(0).toUpperCase() +
+            word.slice(1)
+        )
+        .join(" ");
+}
+
+</script>
+
+</body>
+</html>
