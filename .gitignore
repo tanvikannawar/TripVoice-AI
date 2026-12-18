@@ -5,3 +5,18 @@ __pycache__/
 .pytest_cache/
 .env
 reports/
+# Generated cache files
+backend/places_cache.json
+backend/places_cache_backup.json
+backend/places_metadata_cache.json
+backend/restaurant_cache/
+
+# Environment files
+.env.*
+!.env.example
+
+# Python compiled files
+*.py[cod]
+
+# Dependencies
+node_modules/

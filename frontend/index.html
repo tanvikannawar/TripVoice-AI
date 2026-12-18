@@ -717,7 +717,30 @@ if (budget) {
     });
 
 
-    document.getElementById("itinerary").innerHTML = html;
+    const itineraryElement = document.getElementById("itinerary");
+itineraryElement.innerHTML = html;
+
+const vegetarian = (trip.interests || []).some(
+    interest => /\bvegetarian\b/i.test(interest)
+);
+const searchText = vegetarian ? "vegetarian restaurants" : "restaurants";
+
+const mapsUrl = new URL("https://www.google.com/maps/search/");
+mapsUrl.searchParams.set("api", "1");
+mapsUrl.searchParams.set("query", `${searchText} in ${trip.destination}`);
+
+const link = document.createElement("a");
+link.href = mapsUrl.href;
+link.target = "_blank";
+link.rel = "noopener noreferrer";
+link.textContent = `Find ${searchText} in ${trip.destination}`;
+link.style.color = "#38d9ff";
+
+const linkRow = document.createElement("p");
+linkRow.style.marginTop = "16px";
+linkRow.appendChild(link);
+itineraryElement.appendChild(linkRow);
+showDestinationSuggestions(data.trip, API_URL);
 
 
     latestSpeech =
@@ -734,18 +757,25 @@ if (budget) {
 ---------------------------- */
 
 function speakItinerary() {
-
-    if (!latestSpeech) {
+    if (!currentTripData) {
         return;
     }
 
-    window.speechSynthesis.cancel();
+    const { trip, itinerary } = currentTripData;
+    const summary =
+        `Trip from ${trip.source} to ${trip.destination}. ` +
+        `Total budget: ${trip.total_budget} rupees.`;
 
-    const speech =
-        new SpeechSynthesisUtterance(latestSpeech);
+    const dailyPlans = itinerary.map(
+        day => `Day ${day.day} in ${day.destination}. ${day.plan.join(". ")}.`
+    );
 
+    const speech = new SpeechSynthesisUtterance(
+        [summary, ...dailyPlans].join(" ")
+    );
     speech.lang = "en-IN";
 
+    window.speechSynthesis.cancel();
     window.speechSynthesis.speak(speech);
 }
 
@@ -1156,6 +1186,75 @@ function capitalize(value) {
             word.slice(1)
         )
         .join(" ");
+}
+
+
+async function showDestinationSuggestions(trip, apiUrl) {
+    document.getElementById("destinationSuggestions")?.remove();
+    const itinerary = document.getElementById("itinerary");
+    if (!itinerary) return;
+
+    const section = document.createElement("section");
+    section.id = "destinationSuggestions";
+    section.style.marginTop = "1.5rem";
+    itinerary.after(section);
+
+    const heading = document.createElement("h3");
+    heading.textContent = `Explore ${trip.destination}`;
+    section.appendChild(heading);
+
+    const status = document.createElement("p");
+    status.setAttribute("role", "status");
+    status.textContent = "Searching for attractions and restaurants…";
+    section.appendChild(status);
+
+    const interests = trip.interests || [];
+    const params = new URLSearchParams({ destination: trip.destination });
+    for (const interest of interests) {
+        params.append("interests", interest);
+    }
+
+    const vegetarian = interests.some(
+        interest => /\bvegetarian\b/i.test(interest)
+    );
+
+    try {
+        const response = await fetch(`${apiUrl}/destination-suggestions?${params}`);
+        if (!response.ok) {
+            throw new Error(`Suggestions request failed with HTTP ${response.status}`);
+        }
+
+        const suggestions = await response.json();
+        if (!section.isConnected) return;
+
+        for (const [label, names] of [
+            ["Recommended attractions", suggestions.attractions],
+            [vegetarian ? "Vegetarian restaurants" : "Restaurants", suggestions.restaurants],
+        ]) {
+            const groupHeading = document.createElement("h4");
+            groupHeading.textContent = label;
+            section.appendChild(groupHeading);
+
+            if (!names.length) {
+                const message = document.createElement("p");
+                message.textContent = "No suggestions found for this search.";
+                section.appendChild(message);
+                continue;
+            }
+
+            const list = document.createElement("ul");
+            for (const name of names) {
+                const item = document.createElement("li");
+                item.textContent = name;
+                list.appendChild(item);
+            }
+            section.appendChild(list);
+        }
+
+        status.remove();
+    } catch {
+        status.textContent = "Suggestions are temporarily unavailable.";
+    }
 }
 
 </script>
